@@ -39,19 +39,26 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/). Run 
    docker compose run --rm api python -m pytest
    ```
 
-## Collect posts
+## Collect and group posts
 
 ```bash
 docker compose run --rm api python -m src.pipeline
 ```
 
-This saves the stories from the top 100 of Hacker News. It takes about 15 seconds, because it asks for one story at a time.
+This saves the stories from the top 100 of Hacker News, then groups the ones about the same thing into topics.
+It takes about 30 seconds, and a bit longer the first time because it downloads the embedding model (about 90 MB).
 You can run it as often as you like: a story you already have is updated, not saved twice.
 
 To see the most popular ones:
 
 ```bash
 docker compose exec db sh -c 'psql -U $POSTGRES_USER $POSTGRES_DB -c "SELECT title, score, comment_count FROM posts ORDER BY score DESC LIMIT 10"'
+```
+
+To see the topics with more than one post (there are often none, because Hacker News already removes most duplicates):
+
+```bash
+docker compose exec db sh -c 'psql -U $POSTGRES_USER $POSTGRES_DB -c "SELECT topic_id, array_agg(title) FROM posts GROUP BY topic_id HAVING count(*) > 1"'
 ```
 
 ## Everyday commands

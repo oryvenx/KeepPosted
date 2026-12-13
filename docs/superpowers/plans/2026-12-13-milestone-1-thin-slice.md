@@ -143,7 +143,7 @@ Expected: about 100 posts, and only a few more after the second run.
 
 ---
 
-### Task 3: Group posts into topics
+### Task 3: Group posts into topics (done)
 
 **Why:** this is the first AI part. An embedding turns a title into 384 numbers, and titles that mean similar things get similar numbers.
 
@@ -163,7 +163,7 @@ Expected: about 100 posts, and only a few more after the second run.
 - `services/grouper.py`: `SIMILARITY_THRESHOLD = 0.65`, `async group_new_posts(session) -> int`
 - `TOPIC_ACTIVE_DAYS = 7` in `repositories/topics.py`, also used by Tasks 4 and 5
 
-- [ ] **Step 1: Write the failing tests.** Replace `embed_texts` with fixed vectors whose similarity to `base` is known: for similarity `s`, the vector is `[s, sqrt(1 - s²), 0, 0, ...]`.
+- [x] **Step 1: Write the failing tests.** Replace `embed_texts` with fixed vectors whose similarity to `base` is known: for similarity `s`, the vector is `[s, sqrt(1 - s²), 0, 0, ...]`.
 
 | Test | Checks |
 |---|---|
@@ -172,18 +172,19 @@ Expected: about 100 posts, and only a few more after the second run.
 | `test_topics_older_than_7_days_are_ignored` | `base` is 8 days old, similarity 0.70 → two topics |
 | `test_running_again_changes_nothing` | Second run returns 0, same topic id, one topic |
 
-- [ ] **Step 2: Run and see them fail.**
+- [x] **Step 2: Run and see them fail.**
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 - `embed_texts`: load the model in a small `@functools.cache` helper that also imports the library, so the API and the tests don't wait for it.
 - `similarity = 1 - Post.embedding.cosine_distance(embedding)`.
 - `group_new_posts`: if nothing is ungrouped, return 0 without loading the model. Embed all titles in one call, then handle posts one by one, flushing each, so a post can join a topic created just before it. Commit once at the end.
 - Embed the title only: most Hacker News posts have no text.
+- Added while testing on real data: remove "Ask HN:" and similar labels before embedding. They made unrelated questions look alike (0.69).
 
-- [ ] **Step 4: Run the tests and mypy.** Expected: all pass.
+- [x] **Step 4: Run the tests and mypy.** Expected: all pass.
 
-- [ ] **Step 5: Add it to the pipeline, run it, and look at the groups**
+- [x] **Step 5: Add it to the pipeline, run it, and look at the groups**
 
 ```bash
 docker compose exec db sh -c "psql -U \$POSTGRES_USER \$POSTGRES_DB -c \"SELECT topic_id, string_agg(title, ' | ') FROM posts GROUP BY topic_id HAVING count(*) > 1\""
@@ -191,7 +192,7 @@ docker compose exec db sh -c "psql -U \$POSTGRES_USER \$POSTGRES_DB -c \"SELECT 
 
 Expected: zero to a few groups, and the titles in each are about the same thing. Finding none is normal, because Hacker News already removes most duplicates.
 
-- [ ] **Step 6: Stop.** Suggest `Group similar posts into topics`.
+- [x] **Step 6: Stop.** Suggest `Group similar posts into topics`.
 
 ---
 

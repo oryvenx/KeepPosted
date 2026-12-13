@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.models.base import Base
+from src.models.post import Post
 
 
 class Topic(Base):
@@ -14,3 +15,4 @@ class Topic(Base):
     title: Mapped[str | None]
     what_it_is: Mapped[str | None]
     why_people_talk: Mapped[str | None]
+    posts: Mapped[list[Post]] = relationship()

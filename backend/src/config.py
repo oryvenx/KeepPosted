@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     """
 
     database_url: SecretStr
+    groq_api_key: SecretStr
+    groq_model: str
 
 
 settings = Settings()  # raises an error at startup if a setting is missing

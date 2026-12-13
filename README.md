@@ -39,13 +39,14 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/). Run 
    docker compose run --rm api python -m pytest
    ```
 
-## Collect and group posts
+## Collect, group and summarize posts
 
 ```bash
 docker compose run --rm api python -m src.pipeline
 ```
 
-This saves the stories from the top 100 of Hacker News, then groups the ones about the same thing into topics.
+This saves the stories from the top 100 of Hacker News, groups the ones about the same thing into topics,
+and asks Groq to summarize the most popular topics (at most 10 per run).
 It takes about 30 seconds, and a bit longer the first time because it downloads the embedding model (about 90 MB).
 You can run it as often as you like: a story you already have is updated, not saved twice.
 
@@ -53,6 +54,12 @@ To see the most popular ones:
 
 ```bash
 docker compose exec db sh -c 'psql -U $POSTGRES_USER $POSTGRES_DB -c "SELECT title, score, comment_count FROM posts ORDER BY score DESC LIMIT 10"'
+```
+
+To read the summaries:
+
+```bash
+docker compose exec db sh -c 'psql -x -U $POSTGRES_USER $POSTGRES_DB -c "SELECT title, what_it_is, why_people_talk FROM topics WHERE title IS NOT NULL ORDER BY id DESC"'
 ```
 
 To see the topics with more than one post (there are often none, because Hacker News already removes most duplicates):

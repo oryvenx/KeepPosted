@@ -16,6 +16,7 @@ REAL_URL = make_url(os.environ["DATABASE_URL"])
 TEST_URL = REAL_URL.set(database=f"{REAL_URL.database}_test")
 os.environ["DATABASE_URL"] = TEST_URL.render_as_string(hide_password=False)
 os.environ["API_KEY"] = "test-key"
+os.environ["GROQ_API_KEY"] = "test-key"
 
 
 @pytest.fixture(scope="session", autouse=True)

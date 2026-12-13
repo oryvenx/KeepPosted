@@ -18,7 +18,7 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/). Run 
    |---|---|
    | `POSTGRES_PASSWORD` | The output of `openssl rand -hex 24` |
    | `API_KEY` | The output of `openssl rand -hex 32` |
-   | `ANTHROPIC_API_KEY` | Leave empty for now |
+   | `GROQ_API_KEY` | A free key from [console.groq.com/keys](https://console.groq.com/keys) |
    | The others | Keep the values from the example |
 
 3. Build the backend. The first time takes several minutes:
@@ -38,6 +38,21 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/). Run 
    ```bash
    docker compose run --rm api python -m pytest
    ```
+
+## Collect posts
+
+```bash
+docker compose run --rm api python -m src.pipeline
+```
+
+This saves the stories from the top 100 of Hacker News. It takes about 15 seconds, because it asks for one story at a time.
+You can run it as often as you like: a story you already have is updated, not saved twice.
+
+To see the most popular ones:
+
+```bash
+docker compose exec db sh -c 'psql -U $POSTGRES_USER $POSTGRES_DB -c "SELECT title, score, comment_count FROM posts ORDER BY score DESC LIMIT 10"'
+```
 
 ## Everyday commands
 

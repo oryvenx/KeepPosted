@@ -13,8 +13,9 @@ dependencies = [
     "pydantic-settings==2.16.4",
     "torch==2.15.0",  # used by sentence-transformers, listed to get the CPU version below
     "sentence-transformers==6.3.0",
-    "anthropic==2.20.0",
     "httpx2==2.18.1",
+    "loguru==0.8.0",
+    "groq==1.7.0",
 ]
 
 [dependency-groups]

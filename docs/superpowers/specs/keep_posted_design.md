@@ -44,7 +44,8 @@ Example of the insight I want:
 ## 5. Constraints
 
 - Only sources with an official API or public feed.
-- Running costs stay small: AI calls are the main cost, so only write summaries for topics that pass a threshold.
+- Running costs stay at zero: summaries use Groq's free tier. It is limited (1,000 requests a day and 8,000 tokens a minute
+  on 2026-12-13), so only write summaries for topics that pass a threshold.
 - Respect each API's rate limits.
 - All credentials and API keys live in `.env`, never in the code or in `compose.yaml`.
 - Nothing is open to the whole network: the API port is published on `127.0.0.1` only, and the database port not at all.
@@ -146,6 +147,7 @@ Pull down to refresh the feed.
 - I make all git commits myself. The AI never commits.
 - Database access with the SQLAlchemy ORM (async), not hand-written SQL.
 - Credentials only in `.env`, and no port open to the whole network.
+- Summaries with Groq instead of Claude, because it is free.
 - Python packages managed with PDM, not `requirements.txt`.
 - Clean code, a layered structure and design best practices from now on. Detailed rules are in `CLAUDE.md`.
 - Tests run on a separate PostgreSQL database, because SQLite has no pgvector. Logging uses loguru.
@@ -155,7 +157,7 @@ Pull down to refresh the feed.
 - Just for me, sign in can be enable with face recognition
 - Collect every 3 hours.
 - PostgreSQL with the `pgvector` extension to store embeddings.
-- Embeddings with a free local model (`sentence-transformers`); summaries with the Claude API.
+- Embeddings with a free local model (`sentence-transformers`); summaries with the Groq API (free tier, model `openai/gpt-oss-120b`).
 - Simple scheduling inside the backend (e.g. APScheduler) rather than a separate job system.
 - Run everything with Docker Compose locally; deploy on one small server later.
 - Until then, the app runs in the iOS simulator on my Mac. A real phone can't reach a port bound to `127.0.0.1`,

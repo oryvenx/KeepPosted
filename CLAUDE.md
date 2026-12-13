@@ -4,7 +4,7 @@ Keep Posted is a personal mobile app that collects tech posts, groups them into 
 Full design: `docs/superpowers/specs/keep_posted_design.md`. Read it before starting any task.
 
 ## Stack
-- Backend: Python, FastAPI, SQLAlchemy 2 (async ORM) + Alembic, PostgreSQL + pgvector, sentence-transformers, Claude API, APScheduler
+- Backend: Python, FastAPI, SQLAlchemy 2 (async ORM) + Alembic, PostgreSQL + pgvector, sentence-transformers, Groq API, APScheduler
 - Mobile: Expo (React Native), TypeScript
 - Python packages: PDM (`backend/pyproject.toml` + `backend/pdm.lock`). No `requirements.txt`, no `pip install`
 - Local run: Docker Compose
@@ -66,7 +66,7 @@ Full design: `docs/superpowers/specs/keep_posted_design.md`. Read it before star
 
 ## Testing Details
 - Framework: pytest + pytest-asyncio
-- HTTP client: httpx2.AsyncClient (already installed by the `anthropic` package, same usage as httpx)
+- HTTP client: httpx2.AsyncClient (same usage as httpx)
 - DB: PostgreSQL test database, built with the Alembic migrations. Each test's changes are rolled back
 - Fixtures in conftest.py: async_session, async_client
 
@@ -125,7 +125,7 @@ async def get_item(session: AsyncSession, item_id: int) -> Item:
 - This is a **learning project**. Before writing code for a task, explain in a few lines what you're about to do and why.
 - Keep code **simple and readable, intern level**, inside the structure above: plain functions, clear names, no clever tricks, no unnecessary abstractions.
 - Work on **one task at a time**. After each task, stop and tell me what changed and how to try it.
-- **Update `README.md` at the end of every task**: status, setup, commands, structure and known problems. It describes only what works today, and every command in it has been run.
+- **Update `README.md` at the end of every task**, and keep it short: setup and commands only (no status, structure, rules or troubleshooting). It describes only what works today, and every command in it has been run.
 - Write tests first where there is behavior to test (pytest for backend).
 - **Never run `git commit`, `git push`, `git merge` or any other command that changes git history.** I make all commits myself.
   When a task is done, suggest a commit message and the files to include, then stop.

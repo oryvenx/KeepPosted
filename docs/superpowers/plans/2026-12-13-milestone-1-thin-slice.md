@@ -297,7 +297,7 @@ Expected: 2 summaries. Open the linked discussions and check that the text is tr
 
 ---
 
-### Task 6: Show the feed in the app
+### Task 6: Show the feed in the app (done, gestures to check by hand)
 
 **Why:** this closes the loop, from Hacker News to a screen.
 
@@ -311,7 +311,7 @@ Expected: 2 summaries. Open the linked discussions and check that the text is tr
 - Consumes: `GET /feed`.
 - Produces: `type Topic` (the fields of `FeedTopic`) and `fetchFeed(): Promise<Topic[]>`.
 
-- [ ] **Step 1: Generate the app**
+- [x] **Step 1: Generate the app**
 
 First run `git rev-parse --is-inside-work-tree`. It must print `true`. If not, stop and ask the user to run `git init`, because the generator would otherwise create its own repository with a commit.
 
@@ -320,7 +320,7 @@ npx create-expo-app@latest mobile --template blank-typescript --no-agents-md
 cd mobile && npx expo install react-native-safe-area-context
 ```
 
-- [ ] **Step 2: Add the settings**
+- [x] **Step 2: Add the settings**
 
 `mobile/.env.example`, which the user copies to `mobile/.env.local`:
 
@@ -333,11 +333,11 @@ EXPO_PUBLIC_API_KEY=
 
 `EXPO_PUBLIC_` values are readable by anyone who has the built app. That is fine on your own devices, but don't share a build.
 
-- [ ] **Step 3: Write `api.ts`**
+- [x] **Step 3: Write `api.ts`**
 
 `fetchFeed` sends the `X-API-Key` header, gives up after 10 seconds (`AbortController` + `setTimeout`), and throws an `Error` with a readable message: `Wrong API key` for a 401, `The server answered with an error (<status>)` for other bad statuses, `Can't reach the server` for a network failure or timeout.
 
-- [ ] **Step 4: Write `App.tsx`**
+- [x] **Step 4: Write `App.tsx`**
 
 One screen with the title "Keep Posted" and a `FlatList` of cards. Each card shows the title, `what_it_is`, `why_people_talk` and the sources ("Hacker News" for `hacker_news`). Tapping a card opens `url` with `Linking.openURL`, and the card has `accessibilityRole="link"`.
 
@@ -350,7 +350,7 @@ One screen with the title "Keep Posted" and a `FlatList` of cards. Each card sho
 
 The pull-down gesture must also work when the list is empty, so show the empty message with `ListEmptyComponent`. Use plain `useState` and `useEffect`, no extra libraries.
 
-- [ ] **Step 5: Check the types.** In `mobile/`, run `npx tsc --noEmit`. Expected: no output.
+- [x] **Step 5: Check the types.** In `mobile/`, run `npx tsc --noEmit`. Expected: no output.
 
 - [ ] **Step 6: Try it in the simulator**
 

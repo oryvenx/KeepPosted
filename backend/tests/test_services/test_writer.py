@@ -14,7 +14,7 @@ ANSWER = '{"title": "Xyz: monitoring", "what_it_is": "A tool.", "why_people_talk
 
 
 async def add_topic(
-    session: AsyncSession, name: str, scores: list[int], days_old: int = 0, text: str = ""
+    session: AsyncSession, name: str, scores: list[int], days_old: int = 0, text: str = "", comment_count: int = 0
 ) -> None:
     topic = Topic()
     session.add(topic)
@@ -28,7 +28,7 @@ async def add_topic(
                 url="https://xyz.dev",
                 text=text,
                 score=score,
-                comment_count=0,
+                comment_count=comment_count,
                 created_at=datetime.now(timezone.utc) - timedelta(days=days_old),
                 topic_id=topic.id,
             )
@@ -123,3 +123,16 @@ async def test_long_texts_are_cut_to_fit_the_free_limit(async_session: AsyncSess
     await summarize_topics(async_session, fake_groq([ANSWER], prompts), fake_hacker_news({}), fake_web({}))
 
     assert len(prompts[0]) < 3_000
+
+
+@pytest.mark.asyncio
+async def test_topic_waits_when_its_comments_cannot_be_loaded(async_session: AsyncSession) -> None:
+    await add_topic(async_session, "Xyz", [200], comment_count=50)
+    prompts: list[str] = []
+
+    groq = fake_groq([ANSWER], prompts)
+    count = await summarize_topics(async_session, groq, fake_hacker_news({}), fake_web({}))
+
+    assert count == 0
+    assert prompts == []
+    assert await summary_title(async_session, "Xyz") is None

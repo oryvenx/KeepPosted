@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 import httpx2
 from groq import AsyncGroq
+from loguru import logger
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.clients.groq import request_summary
@@ -88,6 +89,10 @@ async def summarize_topics(
         comments = await fetch_top_comments(
             hacker_news, best_post.external_id, limit=COMMENTS_PER_TOPIC
         )
+        if best_post.comment_count and not comments:
+            logger.warning("Comments not loaded, topic {} will be tried again next time", topic.id)
+            continue
+
         description = await fetch_description(web, best_post.url)
         prompt = build_prompt(topic.posts, description, comments)
         summary = await request_summary(groq, INSTRUCTIONS, prompt)

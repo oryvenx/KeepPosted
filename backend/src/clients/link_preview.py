@@ -57,7 +57,7 @@ async def check_address(request: httpx2.Request) -> None:
 
     try:
         results = await asyncio.get_running_loop().getaddrinfo(host, None, type=socket.SOCK_STREAM)
-    except OSError as error:
+    except (OSError, UnicodeError) as error:  # UnicodeError: malformed name such as foo..com
         raise httpx2.RequestError(f"{host} was not found", request=request) from error
     if not all(ipaddress.ip_address(result[4][0]).is_global for result in results):
         raise httpx2.RequestError(f"{host} is not a public address", request=request)
@@ -94,11 +94,12 @@ async def fetch_description(client: httpx2.AsyncClient, url: str) -> str:
                 content += chunk
                 if len(content) >= MAX_PAGE_BYTES:
                     break
-            encoding = response.encoding or "utf-8"
-    except (httpx2.HTTPError, httpx2.InvalidURL) as error:
+            html = content[:MAX_PAGE_BYTES].decode(response.encoding or "utf-8", errors="replace")
+    # UnicodeError and LookupError: the page announces an encoding that can't be used.
+    except (httpx2.HTTPError, httpx2.InvalidURL, UnicodeError, LookupError) as error:
         logger.warning("No description for {}: {}", url, error)
         return ""
 
     parser = DescriptionParser()
-    parser.feed(content[:MAX_PAGE_BYTES].decode(encoding, errors="replace"))
+    parser.feed(html)
     return parser.description

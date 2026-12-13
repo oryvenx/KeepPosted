@@ -14,7 +14,11 @@ class Settings(BaseSettings):
     SecretStr prints as ******, so a secret can't end up in the logs by accident.
     """
 
-    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=ENV_FILE,
+        extra="ignore",
+        hide_input_in_errors=True,  # errors would show secrets otherwise
+    )
 
     database_url: SecretStr
     api_key: SecretStr

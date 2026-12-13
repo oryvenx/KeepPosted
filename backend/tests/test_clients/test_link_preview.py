@@ -81,3 +81,17 @@ async def test_forbidden_addresses_are_refused(url: str) -> None:
 @pytest.mark.asyncio
 async def test_public_addresses_are_allowed() -> None:
     await check_address(httpx2.Request("GET", "http://8.8.8.8/"))
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("charset", ["undefined", "hex"])
+async def test_impossible_charset_gives_nothing(charset: str) -> None:
+    page = fake_page("<title>Xyz</title>", content_type=f"text/html; charset={charset}")
+
+    assert await fetch_description(page, URL) == ""
+
+
+@pytest.mark.asyncio
+async def test_malformed_host_is_refused() -> None:
+    with pytest.raises(httpx2.RequestError):
+        await check_address(httpx2.Request("GET", "http://foo..com/"))

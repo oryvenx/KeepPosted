@@ -1,0 +1,10 @@
+.env
+.env.local
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.venv/
+node_modules/
+.DS_Store
+.pdm-python
+.pdm-build/

@@ -39,12 +39,15 @@ Example of the insight I want:
 - Generic summaries with no "why it matters to me".
 - Breaking a site's terms of use, or getting blocked by it.
 - Code too complex for me to understand: the code must stay simple and readable (intern level).
+  Clean structure and best practices are there to help with that, not to add complexity.
 
 ## 5. Constraints
 
 - Only sources with an official API or public feed.
 - Running costs stay small: AI calls are the main cost, so only write summaries for topics that pass a threshold.
 - Respect each API's rate limits.
+- All credentials and API keys live in `.env`, never in the code or in `compose.yaml`.
+- Nothing is open to the whole network: the API port is published on `127.0.0.1` only, and the database port not at all.
 
 ## 6. Approaches considered
 
@@ -62,6 +65,17 @@ Example of the insight I want:
 [Collector] --posts--> [PostgreSQL] --> [Grouper] --topics--> [Writer (AI)] --> [API] --> [Mobile app]
    every few hours                        embeddings              summaries, labels, insight
 ```
+
+The backend code is split in layers, each with one job:
+
+| Layer | Job |
+|---|---|
+| Routers | Receive HTTP requests, return responses |
+| Services | The logic: collecting, grouping, writing, building the feed |
+| Repositories | The only place that reads and writes the database, with the SQLAlchemy ORM |
+| Clients | Call outside APIs such as Hacker News |
+
+Tables are defined as SQLAlchemy models, and every change to them is an Alembic migration.
 
 ### 7.1 Collector
 Runs on a schedule and saves new posts (title, url, text excerpt, source, score, comment count, created time).
@@ -130,6 +144,11 @@ Pull down to refresh the feed.
 - It's a learning project.
 - The app is called **Keep Posted**.
 - I make all git commits myself. The AI never commits.
+- Database access with the SQLAlchemy ORM (async), not hand-written SQL.
+- Credentials only in `.env`, and no port open to the whole network.
+- Python packages managed with PDM, not `requirements.txt`.
+- Clean code, a layered structure and design best practices from now on. Detailed rules are in `CLAUDE.md`.
+- Tests run on a separate PostgreSQL database, because SQLite has no pgvector. Logging uses loguru.
 
 ## 9. Calls made by Claude (easy to change)
 - Topics as cards, with labels Rising / New / Debated; multi-source topics rank higher.
@@ -139,11 +158,13 @@ Pull down to refresh the feed.
 - Embeddings with a free local model (`sentence-transformers`); summaries with the Claude API.
 - Simple scheduling inside the backend (e.g. APScheduler) rather than a separate job system.
 - Run everything with Docker Compose locally; deploy on one small server later.
+- Until then, the app runs in the iOS simulator on my Mac. A real phone can't reach a port bound to `127.0.0.1`,
+  so that needs a secure way in, to be chosen (for example a private VPN, or the deployed server with HTTPS).
 
 ## 10. Left to the builder
 - Exact similarity threshold for grouping, and the ranking numbers (tune by looking at real data).
 - Exact prompt wording for the Writer.
-- Database table design and project folder layout.
+- Database table design.
 - Hosting provider.
 
 ## 11. Suggested milestones

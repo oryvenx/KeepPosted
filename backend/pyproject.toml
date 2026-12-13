@@ -1,0 +1,52 @@
+[project]
+name = "keep-posted-backend"
+version = "0.1.0"
+description = "Collects tech posts, groups them into topics and summarizes them"
+requires-python = "==3.13.*"
+dependencies = [
+    "fastapi==0.168.0",
+    "uvicorn==0.56.0",
+    "sqlalchemy[asyncio]==2.1.10",
+    "psycopg[binary]==3.3.10",
+    "pgvector==0.5.1",
+    "alembic==1.20.1",
+    "pydantic-settings==2.16.4",
+    "torch==2.15.0",  # used by sentence-transformers, listed to get the CPU version below
+    "sentence-transformers==6.3.0",
+    "anthropic==2.20.0",
+    "httpx2==2.18.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "mypy==2.4.1",
+]
+
+[tool.pdm]
+distribution = false  # an application, not a library to publish
+
+[tool.pdm.options]
+# Pin exact versions. Don't install in the container: it is thrown away, the next build installs.
+add = ["--save-exact", "--no-sync"]
+remove = ["--no-sync"]
+
+# The CPU version of torch: the default one can pull in gigabytes of GPU libraries.
+[[tool.pdm.source]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+include_packages = ["torch"]
+
+[[tool.pdm.source]]
+name = "pypi"
+url = "https://pypi.org/simple"
+exclude_packages = ["torch"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"

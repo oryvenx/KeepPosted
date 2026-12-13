@@ -2,14 +2,19 @@ from __future__ import annotations
 
 import os
 from collections.abc import AsyncIterator
+from pathlib import Path
 
+import httpx2
 import pytest
 import pytest_asyncio
 from alembic import command
 from alembic.config import Config
+from dotenv import load_dotenv
 from sqlalchemy import create_engine, make_url, text
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
+
+load_dotenv(Path(__file__).parents[2] / ".env")
 
 # Tests use their own database. This must be set before anything from src is imported.
 REAL_URL = make_url(os.environ["DATABASE_URL"])
@@ -42,3 +47,17 @@ async def async_session() -> AsyncIterator[AsyncSession]:
             yield session
         await transaction.rollback()
     await engine.dispose()
+
+
+@pytest_asyncio.fixture
+async def async_client(async_session: AsyncSession) -> AsyncIterator[httpx2.AsyncClient]:
+    """Give a client that calls the API directly, using the same session as the test."""
+    # Imported here because src must not be imported before DATABASE_URL is changed above.
+    from src.dependencies import get_session
+    from src.main import app
+
+    app.dependency_overrides[get_session] = lambda: async_session
+    transport = httpx2.ASGITransport(app=app)
+    async with httpx2.AsyncClient(transport=transport, base_url="http://test") as client:
+        yield client
+    app.dependency_overrides.clear()

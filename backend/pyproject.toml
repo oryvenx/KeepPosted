@@ -29,9 +29,7 @@ dev = [
 distribution = false  # an application, not a library to publish
 
 [tool.pdm.options]
-# Pin exact versions. Don't install in the container: it is thrown away, the next build installs.
-add = ["--save-exact", "--no-sync"]
-remove = ["--no-sync"]
+add = ["--save-exact"]  # pin exact versions
 
 # The CPU version of torch: the default one can pull in gigabytes of GPU libraries.
 [[tool.pdm.source]]

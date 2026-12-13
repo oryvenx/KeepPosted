@@ -43,12 +43,13 @@ Example of the insight I want:
 
 ## 5. Constraints
 
-- Only sources with an official API or public feed.
+- Only sources with an official API or public feed. One exception: for each summarized topic, we read the linked page's own
+  link-preview description, so the summary doesn't rely on comments alone. Never on Facebook, Instagram or X.
 - Running costs stay at zero: summaries use Groq's free tier. It is limited (1,000 requests a day and 8,000 tokens a minute
   on 2026-12-13), so only write summaries for topics that pass a threshold.
 - Respect each API's rate limits.
 - All credentials and API keys live in `.env`, never in the code or in `compose.yaml`.
-- Nothing is open to the whole network: the API port is published on `127.0.0.1` only, and the database port not at all.
+- Nothing is open to the whole network: the API and database ports are published on `127.0.0.1` only.
 
 ## 6. Approaches considered
 

@@ -67,3 +67,22 @@ def fake_groq(answers: list[str | None], prompts: list[str]) -> AsyncGroq:
         max_retries=0,
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(answer)),
     )
+
+
+def fake_web(pages: dict[str, str]) -> httpx2.AsyncClient:
+    """Build a client for web pages, without using the network.
+
+    Args:
+        pages: The description of the page at each address. Any other address gives a 404 error.
+
+    Returns:
+        A client to use in place of the real one.
+    """
+
+    def answer(request: httpx2.Request) -> httpx2.Response:
+        description = pages.get(str(request.url))
+        if description is None:
+            return httpx2.Response(404)
+        return httpx2.Response(200, html=f'<meta name="description" content="{description}">')
+
+    return httpx2.AsyncClient(transport=httpx2.MockTransport(answer))

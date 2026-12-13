@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.models import Post, Topic
 from src.services.writer import summarize_topics
-from tests.fakes import fake_groq, fake_hacker_news
+from tests.fakes import fake_groq, fake_hacker_news, fake_web
 
 ANSWER = '{"title": "Xyz: monitoring", "what_it_is": "A tool.", "why_people_talk": "Easy setup."}'
 
@@ -52,7 +52,7 @@ async def test_only_popular_recent_topics_are_summarized_best_first(
     prompts: list[str] = []
 
     groq = fake_groq([ANSWER, ANSWER], prompts)
-    count = await summarize_topics(async_session, groq, fake_hacker_news({}))
+    count = await summarize_topics(async_session, groq, fake_hacker_news({}), fake_web({}))
 
     assert count == 2
     assert "biggest" in prompts[0]
@@ -66,7 +66,7 @@ async def test_number_of_summaries_per_run_is_limited(async_session: AsyncSessio
 
     groq = fake_groq([ANSWER] * 12, [])
 
-    assert await summarize_topics(async_session, groq, fake_hacker_news({})) == 10
+    assert await summarize_topics(async_session, groq, fake_hacker_news({}), fake_web({})) == 10
 
 
 @pytest.mark.asyncio
@@ -79,18 +79,20 @@ async def test_summary_is_saved_and_not_requested_twice(async_session: AsyncSess
             "item/10.json": {"id": 10, "type": "comment", "text": "Great tool"},
         }
     )
+    web = fake_web({"https://xyz.dev": "Monitor everything"})
     prompts: list[str] = []
     groq = fake_groq([ANSWER], prompts)
 
     # Act
-    first_count = await summarize_topics(async_session, groq, hacker_news)
-    second_count = await summarize_topics(async_session, groq, hacker_news)
+    first_count = await summarize_topics(async_session, groq, hacker_news, web)
+    second_count = await summarize_topics(async_session, groq, hacker_news, web)
 
     # Assert
     assert (first_count, second_count) == (1, 0)
     assert len(prompts) == 1
     assert "Xyz" in prompts[0]
     assert "Great tool" in prompts[0]
+    assert "Monitor everything" in prompts[0]
     await async_session.rollback()  # only committed data is left after this
     statement = select(Topic.title, Topic.what_it_is, Topic.why_people_talk)
     topic = (await async_session.execute(statement)).one()
@@ -106,7 +108,7 @@ async def test_one_bad_answer_does_not_stop_the_others(
     await add_topic(async_session, "second", [200])
 
     groq = fake_groq([bad_answer, ANSWER], [])
-    count = await summarize_topics(async_session, groq, fake_hacker_news({}))
+    count = await summarize_topics(async_session, groq, fake_hacker_news({}), fake_web({}))
 
     assert count == 1
     assert await summary_title(async_session, "first") is None
@@ -118,6 +120,6 @@ async def test_long_texts_are_cut_to_fit_the_free_limit(async_session: AsyncSess
     await add_topic(async_session, "Ask", [200], text="x" * 50_000)
     prompts: list[str] = []
 
-    await summarize_topics(async_session, fake_groq([ANSWER], prompts), fake_hacker_news({}))
+    await summarize_topics(async_session, fake_groq([ANSWER], prompts), fake_hacker_news({}), fake_web({}))
 
     assert len(prompts[0]) < 3_000

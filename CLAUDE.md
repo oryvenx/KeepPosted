@@ -7,7 +7,7 @@ Full design: `docs/superpowers/specs/keep_posted_design.md`. Read it before star
 - Backend: Python, FastAPI, SQLAlchemy 2 (async ORM) + Alembic, PostgreSQL + pgvector, sentence-transformers, Groq API, APScheduler
 - Mobile: Expo (React Native), TypeScript
 - Python packages: PDM (`backend/pyproject.toml` + `backend/pdm.lock`). No `requirements.txt`, no `pip install`
-- Local run: Docker Compose
+- Local run: Docker Compose for the database and the API, PDM in the terminal for everything else
 
 ## Architecture
 - Layers: Router → Service → Repository
@@ -36,11 +36,13 @@ Full design: `docs/superpowers/specs/keep_posted_design.md`. Read it before star
 - Secrets and credentials (database user, password, name, URL, API keys) only in `.env`, never hardcoded, not even in `compose.yaml`.
   Docker Compose loads `.env`, and the code reads it only through `src/config.py` (pydantic-settings, `SecretStr` for secrets)
 - Every new setting also goes in `.env.example`, without its secret value
-- Published ports bind to `127.0.0.1` only, never to the whole network. The database port is not published
+- Published ports bind to `127.0.0.1` only, never to the whole network. The API and the database are both published that way
 - No passwords/tokens in logs
 
 ## Dependencies
-- Add or remove packages with `docker compose run --rm api pdm add <package>` / `pdm remove <package>`, then `docker compose build api`
+- Run Python commands in the terminal, from `backend/`: `pdm run pytest`, `pdm run mypy src tests alembic/env.py`, `pdm run alembic ...`.
+  Never document or suggest running them inside a container (`docker compose run`, `docker compose exec`)
+- Add or remove packages with `pdm add <package>` / `pdm remove <package>`, then `docker compose up -d --build` to update the API container
 - Test and typing tools go in the `dev` group (`pdm add -dG dev <package>`)
 - `pdm.lock` is never edited by hand, and always committed with `pyproject.toml`
 - Lock for all platforms with plain `pdm lock`. With `--platform ... --append`, PDM silently skips installing `torch`
@@ -125,7 +127,7 @@ async def get_item(session: AsyncSession, item_id: int) -> Item:
 - This is a **learning project**. Before writing code for a task, explain in a few lines what you're about to do and why.
 - Keep code **simple and readable, intern level**, inside the structure above: plain functions, clear names, no clever tricks, no unnecessary abstractions.
 - Work on **one task at a time**. After each task, stop and tell me what changed and how to try it.
-- **Update `README.md` at the end of every task**, and keep it short: setup and commands only (no status, structure, rules or troubleshooting). It describes only what works today, and every command in it has been run.
+- **Keep `README.md` minimal**: only the commands to launch the project. Update it only when those change, and run every command in it before saying it works.
 - Write tests first where there is behavior to test (pytest for backend).
 - **Never run `git commit`, `git push`, `git merge` or any other command that changes git history.** I make all commits myself.
   When a task is done, suggest a commit message and the files to include, then stop.

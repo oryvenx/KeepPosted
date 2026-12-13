@@ -9,6 +9,7 @@ from loguru import logger
 
 from src.clients.groq import create_groq_client
 from src.clients.hacker_news import API_URL
+from src.clients.link_preview import create_web_client
 from src.database import session_factory
 from src.services.collector import collect_posts
 from src.services.grouper import group_new_posts
@@ -21,6 +22,7 @@ async def run_pipeline() -> None:
     """Run every step in order."""
     async with (
         httpx2.AsyncClient(base_url=API_URL, timeout=REQUEST_TIMEOUT_SECONDS) as client,
+        create_web_client() as web,
         create_groq_client() as groq,
         session_factory() as session,
     ):
@@ -33,7 +35,7 @@ async def run_pipeline() -> None:
         logger.info("Grouped {} posts", grouped_count)
 
         logger.info("Summarizing popular topics")
-        summary_count = await summarize_topics(session, groq, client)
+        summary_count = await summarize_topics(session, groq, client, web)
         logger.info("Wrote {} summaries", summary_count)
 
 
